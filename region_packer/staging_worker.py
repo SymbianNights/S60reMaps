@@ -1,4 +1,4 @@
-"""Outbound-only Region Packer staging worker for Dell E7250.
+"""Outbound-only Region Packer staging worker.
 
 Connects outbound over HTTPS (pinned CA/cert, strict verification, no proxies)
 to staging_server.py (/staging/v1/*), executes leased esri/aws/zem jobs using
