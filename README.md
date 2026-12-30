@@ -15,7 +15,7 @@ No proprietary Nokia map data, binaries, keys, or certificates are included in t
   - `z=13` (`sel=48, 52, 53` + bundled `4×z=14` roads + `sel=66` buildings): street names, water, green parks/forests, roads, and buildings
 - **Satellite imagery (`/sat/`, `z=2..19`)** and **terrain DEM (`/dem/`, `z=8/11`)**
 - **Routing (`/rt`)** via Valhalla primary / OSRM fallback
-- **Optional SUPL / A-GPS relay (`supl_relay/relay.py`, port `7275`)** — lightweight TLS 1.0 bridge to `supl.google.com:7275` for fast GPS fix (Nokia's SUPL server is defunct and legacy S60 devices fail direct TLS handshakes with Google)
+- **SUPL / A-GPS relay (`supl_relay/relay.py`, port `7275`)** — TLS 1.0 bridge to `supl.google.com:7275`. **Required on physical phones for A-GPS / positioning:** Nokia's SUPL server is defunct and legacy S60 devices fail direct TLS handshakes with Google, so a physical phone cannot reliably find its own position without this relay.
 - **Standalone offline export** via `region_packer/pack_global_cdt.py` (produces a `map.zip` you can inspect or sideload into `diskcache`)
 - **2G-friendly queue & speculative prefetch** between the gateway and worker
 
@@ -84,7 +84,9 @@ python3 region_packer/pack_global_cdt.py 11.576 48.137 Munich_C5 --radius 2
 ```
 
 ### 5. Phone Configuration (Nokia C5-00 / Ovi Maps 3.04)
-Set the HTTP proxy in your S60 Access Point settings to your gateway host and port (`18091`). No client modifications or custom certificates are required on the phone.
+Set the HTTP proxy in your S60 Access Point settings to your gateway host and port (`18091`). No client modifications or custom certificates are required on the phone for map tiles.
+
+> **Positioning (A-GPS) note:** Without the SUPL relay in `supl_relay/relay.py` (port `7275`) and its `ca.crt` installed on the phone, a physical Nokia C5-00 will not be able to obtain its position via A-GPS (Nokia's SUPL server is long gone, and `supl.google.com:7275` does not work directly from S60). See **[docs/SETUP.md](docs/SETUP.md#optional-supl--a-gps-relay-fast-gps-fix-on-port-7275)** for setup instructions.
 
 ## Important Protocol Notes
 - **Do not enable HTTP `Content-Encoding: gzip` on `/qb` responses.** Verified on physical Nokia C5-00 that Ovi Maps 3.04 (`smart2go 4.0 3gpp-gba`) does not decompress gzipped `/qb` payloads and fails to render roads on affected tiles.
