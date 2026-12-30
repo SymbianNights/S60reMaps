@@ -1,0 +1,21 @@
+[Unit]
+Description=S60reMaps SUPL TLS 1.0 Relay (port 7275)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=true
+LoadCredential=server.crt:/etc/s60remaps-supl/server.crt
+LoadCredential=server.key:/etc/s60remaps-supl/server.key
+ExecStart=/usr/bin/python3 /opt/s60remaps-supl/relay.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=32M
+
+[Install]
+WantedBy=multi-user.target

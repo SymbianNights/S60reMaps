@@ -34,7 +34,9 @@ The script will:
 
 ### Open Firewall Ports
 Allow TCP **`18091`** (HTTP proxy from your phone) on your VPS firewall / cloud security group.
-*(In single-server mode you do not even need to expose TCP `443` externally — only open `443` if you run the worker on a separate machine.)*
+*(In single-server mode you do not even need to expose TCP `443` externally — only open `443` if you run the worker on a separate machine. The proxy has no built-in authentication, so restrict access to `18091` with your firewall if possible.)*
+
+> **Disk space requirement:** Keep at least **5 GB free disk** on the worker host (`PACKER_MIN_FREE_GB=5` in `packer_guard.py`), otherwise tile generation pauses automatically to protect the disk.
 
 ---
 
@@ -106,6 +108,60 @@ For background operation, copy `deploy/s60remaps-staging-worker.service` to `~/.
    - **Proxy port number:** `18091`
 3. Open **Ovi Maps** (keep it set to **Online**).
    - No custom certificates, hacking, or client patches are needed on the phone.
+
+---
+
+## Optional: SUPL / A-GPS Relay (Fast GPS Fix on Port 7275)
+
+Nokia's original SUPL server (`supl.nokia.com`) is shut down, and legacy Symbian S60 devices like the Nokia C5-00 cannot connect directly to `supl.google.com:7275` due to outdated TLS/root certificates.
+
+`supl_relay/relay.py` runs a minimal TLS 1.0 bridge on TCP **`7275`** using your own CA certificate installed once on the phone, relaying A-GPS requests to `supl.google.com:7275`.
+
+### 1. Generate CA + Server Certificate (on the VPS)
+Replace `203.0.113.10` with your VPS public IP (or use `DNS:your.domain.example`):
+
+```bash
+sudo mkdir -p /opt/s60remaps-supl /etc/s60remaps-supl
+
+# Private CA (install ca.crt on the phone, NEVER share ca.key!)
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+  -keyout /etc/s60remaps-supl/ca.key \
+  -out /etc/s60remaps-supl/ca.crt \
+  -subj "/CN=S60reMaps SUPL CA"
+
+# Server certificate signed by your CA
+sudo openssl req -newkey rsa:2048 -nodes \
+  -keyout /etc/s60remaps-supl/server.key \
+  -out /tmp/supl-server.csr \
+  -subj "/CN=203.0.113.10"
+
+printf "subjectAltName=IP:203.0.113.10\n" | sudo tee /tmp/supl-ext.cnf > /dev/null
+sudo openssl x509 -req -in /tmp/supl-server.csr \
+  -CA /etc/s60remaps-supl/ca.crt -CAkey /etc/s60remaps-supl/ca.key -CAcreateserial \
+  -out /etc/s60remaps-supl/server.crt -days 3650 \
+  -extfile /tmp/supl-ext.cnf
+rm -f /tmp/supl-server.csr /tmp/supl-ext.cnf
+
+sudo chmod 600 /etc/s60remaps-supl/ca.key /etc/s60remaps-supl/server.key
+```
+
+### 2. Install and Start the Relay Service
+```bash
+sudo cp supl_relay/relay.py /opt/s60remaps-supl/relay.py
+sudo cp deploy/s60remaps-supl-relay.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now s60remaps-supl-relay
+```
+Open TCP **`7275`** in your VPS firewall / cloud security group.
+
+### 3. Configure the Phone (Nokia C5-00)
+1. Copy **`/etc/s60remaps-supl/ca.crt`** (never `ca.key` or `server.key`) to the phone and open it to install it as a trusted authority certificate.
+2. Open **Settings → General → Positioning → Positioning server**:
+   - **Access point:** your mobile data / Internet access point
+   - **Server address:** `<YOUR_VPS_PUBLIC_IP_OR_DOMAIN>` (port `7275` is used automatically by S60)
+3. Ensure **Assisted GPS** is enabled under **Positioning methods**.
+
+> **Note:** OpenSSL 3.x requires `@SECLEVEL=0` (already set in `relay.py`) to accept TLS 1.0 from S60. Keep the relay on a dedicated port `7275`; it uses only Python stdlib (`asyncio` + `ssl`) and ~32 MB RAM.
 
 ---
 

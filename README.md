@@ -15,6 +15,7 @@ No proprietary Nokia map data, binaries, keys, or certificates are included in t
   - `z=13` (`sel=48, 52, 53` + bundled `4×z=14` roads + `sel=66` buildings): street names, water, green parks/forests, roads, and buildings
 - **Satellite imagery (`/sat/`, `z=2..19`)** and **terrain DEM (`/dem/`, `z=8/11`)**
 - **Routing (`/rt`)** via Valhalla primary / OSRM fallback
+- **Optional SUPL / A-GPS relay (`supl_relay/relay.py`, port `7275`)** — lightweight TLS 1.0 bridge to `supl.google.com:7275` for fast GPS fix (Nokia's SUPL server is defunct and legacy S60 devices fail direct TLS handshakes with Google)
 - **Standalone offline export** via `region_packer/pack_global_cdt.py` (produces a `map.zip` you can inspect or sideload into `diskcache`)
 - **2G-friendly queue & speculative prefetch** between the gateway and worker
 
