@@ -1539,7 +1539,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
         if self.command == "GET" and scheme == "http" and port == 80 and _sat_mode in ("esri",):
             _sat_hl = (host or "").lower()
             _sat_pl = urlsplit(path).path
-            if _sat_hl.endswith(".s2g.gate5.de") and _sat_hl.startswith("mimg") and _sat_pl.startswith("/sat/"):
+            if (_sat_hl.endswith(".s2g.gate5.de") or _sat_hl.endswith(".maps.svc.ovi.com")) and _sat_hl.startswith("mimg") and _sat_pl.startswith("/sat/"):
                 _m = re.fullmatch(r"/sat/(\d{1,2})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})\.sat", _sat_pl)
                 if _m:
                     _z = int(_m.group(1))
@@ -1625,7 +1625,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
         if self.command == "GET" and scheme == "http" and port == 80 and _dem_mode in ("test", "terrarium"):
             _dem_hl = (host or "").lower()
             _dem_pl = urlsplit(path).path
-            if _dem_hl.endswith(".s2g.gate5.de") and _dem_hl.startswith("mimg") and _dem_pl.startswith("/dem/"):
+            if (_dem_hl.endswith(".s2g.gate5.de") or _dem_hl.endswith(".maps.svc.ovi.com")) and _dem_hl.startswith("mimg") and _dem_pl.startswith("/dem/"):
                 _dm = re.fullmatch(r"/dem/(\d{1,2})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})/([0-9A-Fa-f]{1,4})\.zem", _dem_pl)
                 if _dm:
                     import struct as _struct, zlib as _zlib
@@ -1824,7 +1824,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return
 
         # Single resource diagnostic; all other requests use the original handler.
-        if self.command == "GET" and scheme == "http" and port == 80 and (host or "").lower() == "map.mobile.s2g.gate5.de" and urlsplit(path).path == "/qb":
+        if self.command == "GET" and scheme == "http" and port == 80 and (host or "").lower() in ("map.mobile.s2g.gate5.de", "map.mobile.mos.svc.ovi.com") and urlsplit(path).path == "/qb":
             query = urlsplit(path).query
             key = None
             valid = 0 < len(query) <= 8192 and len(query) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in query)
@@ -1851,7 +1851,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 if ended and len(keys) == 1 and os.environ.get("QB_V3_ENABLE", "0") == "1":
                     _ua = (self.headers.get("User-Agent") or "").lower()
                     _cip = self.client_address[0]
-                    if _cip in ("127.0.0.1", "::1") or "smart2go" in _ua or "maps" in _ua:
+                    if _cip in ("127.0.0.1", "::1") or "smart2go" in _ua or "maps" in _ua or "3gpp-gba" in _ua:
                         import sys as _sys
                         _rt = os.environ.get("QB_V3_RT", "/var/lib/ovimaps-gateway/qb-v3-bergen-20261226")
                         if _rt not in _sys.path:

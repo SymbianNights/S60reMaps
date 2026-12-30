@@ -1,6 +1,6 @@
 # S60reMaps
 
-Open-source global map gateway and on-the-fly Smart2Go (`.cdt`) tile generator for **unmodified Nokia Ovi Maps 3.04.278** on Symbian S60v3 devices (tested on physical Nokia C5-00).
+Open-source global map gateway and on-the-fly Smart2Go (`.cdt`) tile generator for **unmodified Nokia Ovi Maps 3.04.278** (tested on physical Nokia C5-00) and **experimental Nokia Maps 3.08** (Symbian Anna/Belle, tested on physical Nokia E6-00).
 
 No proprietary Nokia map data, binaries, keys, or certificates are included in this repository. Map data is generated on the fly from [OpenFreeMap](https://openfreemap.org/) vector tiles (with Overpass API fallback), satellite imagery, and Terrarium elevation data.
 

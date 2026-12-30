@@ -157,6 +157,10 @@ Open TCP **`7275`** in your VPS firewall / cloud security group.
 
 ### 3. Configure the Phone (Nokia C5-00)
 1. Copy **`/etc/s60remaps-supl/ca.crt`** (never `ca.key` or `server.key`) to the phone and open it to install it as a trusted authority certificate.
+   - *Symbian Anna/Belle (e.g. Nokia E6 / Maps 3.08):* If the phone opens `.crt` as a text file, convert it to binary **DER** format first:
+     ```bash
+     openssl x509 -in /etc/s60remaps-supl/ca.crt -outform DER -out ca.cer
+     ```
 2. Open **Settings → General → Positioning → Positioning server**:
    - **Access point:** your mobile data / Internet access point
    - **Server address:** `<YOUR_VPS_PUBLIC_IP_OR_DOMAIN>` (port `7275` is used automatically by S60)

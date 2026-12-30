@@ -42,21 +42,19 @@ def upstream_context():
     return ssl.create_default_context()
 
 
-async def pump(reader, writer, timeout=60.0):
-    total = 0
+async def pump(reader, writer, counter, key, timeout=60.0):
     try:
         while True:
             data = await asyncio.wait_for(reader.read(16384), timeout=timeout)
             if not data:
                 break
-            total += len(data)
+            counter[key] += len(data)
             writer.write(data)
             await asyncio.wait_for(writer.drain(), timeout=timeout)
     except asyncio.CancelledError:
         raise
     except Exception as exc:
         logging.info("pump ended type=%s", type(exc).__name__)
-    return total
 
 
 async def close_writer(writer):
@@ -87,21 +85,20 @@ async def handle(client_reader, client_writer):
             up_peer,
             up_cipher,
         )
-        t_up = asyncio.create_task(pump(client_reader, up_writer))
-        t_down = asyncio.create_task(pump(up_reader, client_writer))
+        counter = {"up": 0, "down": 0}
+        t_up = asyncio.create_task(pump(client_reader, up_writer, counter, "up"))
+        t_down = asyncio.create_task(pump(up_reader, client_writer, counter, "down"))
         done, pending = await asyncio.wait(
             {t_up, t_down}, return_when=asyncio.FIRST_COMPLETED
         )
         for task in pending:
             task.cancel()
         await asyncio.gather(*pending, return_exceptions=True)
-        bytes_up = t_up.result() if not t_up.cancelled() and t_up.exception() is None else 0
-        bytes_down = t_down.result() if not t_down.cancelled() and t_down.exception() is None else 0
         logging.info(
             "session closed peer=%s bytes_up=%s bytes_down=%s",
             peer,
-            bytes_up,
-            bytes_down,
+            counter["up"],
+            counter["down"],
         )
         await close_writer(up_writer)
     except Exception as exc:
