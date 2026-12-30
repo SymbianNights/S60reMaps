@@ -39,7 +39,14 @@ ovimaps-gateway (gateway/proxy.py)
 
 ## Quick Start
 
-### 1. Prerequisites
+For a full step-by-step copy-paste guide (both **single-server 1-command installer** and **split VPS + worker PC**), see **[docs/SETUP.md](docs/SETUP.md)**.
+
+### 1. Single-Server Install (Ubuntu/Debian)
+```bash
+sudo bash deploy/install.sh --origin https://<YOUR_PUBLIC_IP_OR_DOMAIN>
+```
+
+### 2. Prerequisites (Manual / Split Setup)
 - **Gateway host (Linux VPS):** Python 3.10+ (stdlib only for `staging_server.py`).
 - **Worker host (Linux/PC):** Python 3.10+, `shapely`, and `Pillow` (`PIL`).
 - TLS certificate for the staging endpoint (self-signed with SAN IP/domain works with `--ca-file`) and shared HMAC worker secret JSON.
