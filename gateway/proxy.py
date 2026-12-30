@@ -1856,11 +1856,17 @@ class ProxyHandler(BaseHTTPRequestHandler):
                         _rt = os.environ.get("QB_V3_RT", "/var/lib/ovimaps-gateway/qb-v3-bergen-20261226")
                         if _rt not in _sys.path:
                             _sys.path.insert(0, _rt)
-                        import qb_v3_bergen_helper_20261226 as _qbh
                         _khex = f"{keys[0]:08x}"
-                        _body, _meta = _qbh.serve_tile(_khex)
+                        try:
+                            import qb_v3_bergen_helper_20261226 as _qbh
+                        except ImportError:
+                            _qbh = None
+                        if _qbh is not None:
+                            _body, _meta = _qbh.serve_tile(_khex)
+                        else:
+                            _body, _meta = None, {"source": "global_only"}
                         # Global z4 overview parents, including existing regional cache hits.
-                        if (_body and 0x100 <= keys[0] < 0x180 and _body[0] < 15
+                        if (_body and _qbh is not None and 0x100 <= keys[0] < 0x180 and _body[0] < 15
                                 and _qbh.ENABLE_OVERVIEW and os.environ.get("QB_GLOBAL_ENABLE") == "1"):
                             _off4 = 1 + 4 * bin(_body[0]).count("1")
                             if len(_body) > _off4 and not any(_body[1:_off4]):
