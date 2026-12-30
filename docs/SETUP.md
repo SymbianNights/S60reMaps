@@ -115,7 +115,7 @@ For background operation, copy `deploy/s60remaps-staging-worker.service` to `~/.
 
 Nokia's original SUPL server (`supl.nokia.com`) is shut down, and legacy Symbian S60 devices like the Nokia C5-00 cannot connect directly to `supl.google.com:7275` due to outdated TLS/root certificates.
 
-`supl_relay/relay.py` runs a minimal TLS 1.0 bridge on TCP **`7275`** using your own CA certificate installed once on the phone, relaying A-GPS requests to `supl.google.com:7275`.
+`supl_relay/relay.py` runs a minimal **TLS 1.0 → TLS 1.2/1.3 translation bridge** on TCP **`7275`** using your own CA certificate installed once on the phone, relaying A-GPS requests securely to `supl.google.com:7275` over modern TLS.
 
 ### 1. Generate CA + Server Certificate (on the VPS)
 Replace `203.0.113.10` with your VPS public IP (or use `DNS:your.domain.example`):
@@ -144,6 +144,7 @@ rm -f /tmp/supl-server.csr /tmp/supl-ext.cnf
 
 sudo chmod 600 /etc/s60remaps-supl/ca.key /etc/s60remaps-supl/server.key
 ```
+> **Security tip:** After signing `server.crt`, copy `ca.crt` to your phone and **move `ca.key` off the VPS** (or delete it if you don't need to re-sign). Anyone with `ca.key` could issue certificates your phone trusts.
 
 ### 2. Install and Start the Relay Service
 ```bash
