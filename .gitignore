@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+deps/
+
+# Secrets, certs, and local config
+*.pem
+*.key
+*.crt
+*.p12
+keys.json
+worker.json
+*.env
+!*.env.example
+
+# Runtime data, caches, and databases
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+*.cdt
+*.jsonl
+*.log
+data/
+cache/
+qb-global-cache/
+dem-cache/
+blobs/
+backups/
+PANIC
+
+# Exported archives and local artifacts
+*.zip
+Munich_C5/
+dist/
+build/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

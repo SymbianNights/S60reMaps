@@ -1,0 +1,20 @@
+[Unit]
+Description=S60reMaps Staging Worker (OpenFreeMap / Overpass tile builder)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/s60remaps/region_packer
+Environment=LC_ALL=C.UTF-8
+Environment=PACKER_PANIC_FILE=%h/s60remaps/region_packer/data/PANIC
+Environment=PACKER_MIN_FREE_GB=5
+ExecStart=/usr/bin/python3 -u staging_worker.py \
+  --origin https://your-server.example \
+  --secret-file %h/.config/s60remaps-staging/worker.json \
+  --ca-file %h/.config/s60remaps-staging/ca.pem \
+  --poll-interval 0.5
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
