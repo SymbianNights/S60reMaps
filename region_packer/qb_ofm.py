@@ -836,6 +836,17 @@ def build_tile(z, x, y):
         water = _polys_from_layers(layer_list, 'water')
         jpg = _render_coast_jpeg(6, x, y, water)
         records[11] = _encode_sel_jpeg(jpg, 256, 256)
+        hw_count = 0
+        lines13 = _sel3x_lines_from_layers(layer_list, 6, x, y, ('trunk', 'primary'), min_dist=16, max_lines=220)
+        sel13, n13 = qbo.build_sel3x_payload(lines13, 11, 3)
+        if sel13:
+            records[13] = sel13
+            hw_count += n13
+        lines14 = _sel3x_lines_from_layers(layer_list, 6, x, y, ('motorway',), min_dist=16, max_lines=160)
+        sel14, n14 = qbo.build_sel3x_payload(lines14, 11, 3)
+        if sel14:
+            records[14] = sel14
+            hw_count += n14
         places = [p for p in _places_from_layers(layer_list, 60) if p.get('kind') in ('city', 'town')][:35]
         sel10, n_places = qbo.build_sel65_payload(6, x, y, places)
         if sel10:
@@ -843,7 +854,7 @@ def build_tile(z, x, y):
         data = qbo._pack_z13_bundle(0x0F, records, [])
         return data, {
             'z': z, 'x': x, 'y': y, 'bytes': len(data), 'wm_tiles': len(wm_coords),
-            'water': len(water), 'places': n_places, 'selectors': sorted(records), 'source': 'openfreemap',
+            'water': len(water), 'highways': hw_count, 'places': n_places, 'selectors': sorted(records), 'source': 'openfreemap',
             'sha256': hashlib.sha256(data).hexdigest(),
         }
 
@@ -869,10 +880,17 @@ def build_tile(z, x, y):
         sel79, n_coast = build_sel79_payload(8, x, y, water)
         if sel79:
             records[79] = sel79
-        lines = _sel3x_lines_from_layers(layer_list, 8, x, y, ('motorway', 'trunk'), min_dist=16, max_lines=350)
-        sel21, hw_count = qbo.build_sel3x_payload(lines, 11, 6)
+        hw_count = 0
+        lines21 = _sel3x_lines_from_layers(layer_list, 8, x, y, ('trunk', 'primary'), min_dist=16, max_lines=320)
+        sel21, n21 = qbo.build_sel3x_payload(lines21, 10, 4)
         if sel21:
             records[21] = sel21
+            hw_count += n21
+        lines22 = _sel3x_lines_from_layers(layer_list, 8, x, y, ('motorway',), min_dist=16, max_lines=220)
+        sel22, n22 = qbo.build_sel3x_payload(lines22, 10, 5)
+        if sel22:
+            records[22] = sel22
+            hw_count += n22
         places = [p for p in _places_from_layers(layer_list, 60) if p.get('kind') in ('city', 'town')][:40]
         sel78, n_places = qbo.build_sel65_payload(8, x, y, places)
         if sel78:
